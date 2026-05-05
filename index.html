@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LMS Pro</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-storage-compat.js"></script>
+</head>
+<body>
+
+
+<!-- ============================================================
+     AUTH SECTION
+     ============================================================ -->
+<div id="authSection">
+
+
+  <!-- ── Login ── -->
+  <div id="loginPage" class="auth-bg">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <div class="logo-icon">
+          <svg width="22" height="22" fill="white" viewBox="0 0 24 24">
+            <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z"/>
+          </svg>
+        </div>
+        <span class="logo-text">LMS Pro</span>
+      </div>
+
+
+      <h2 style="font-size:23px;font-weight:700;margin-bottom:6px;text-align:center;font-family:var(--font-display);letter-spacing:-.02em">Welcome back</h2>
+      <p style="font-size:13.5px;color:var(--gray-500);text-align:center;margin-bottom:28px">Sign in to continue your learning journey</p>
+
+
+      <div id="loginNotif"></div>
+
+
+      <div class="form-group">
+        <label class="form-label">Email address</label>
+        <input id="loginEmail" class="input-field" type="email" placeholder="you@school.edu">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input id="loginPass" class="input-field" type="password" placeholder="••••••••">
+      </div>
+
+
+      <button class="btn-primary" style="width:100%;padding:13px;font-size:14px;margin-top:6px;border-radius:var(--r-md)" onclick="loginUser()">
+        Sign In →
+      </button>
+
+
+      <div style="display:flex;align-items:center;gap:12px;margin:22px 0">
+        <div style="flex:1;height:1px;background:var(--gray-200)"></div>
+        <span style="font-size:12px;color:var(--gray-400)">or</span>
+        <div style="flex:1;height:1px;background:var(--gray-200)"></div>
+      </div>
+
+
+      <p style="text-align:center;font-size:13.5px;color:var(--gray-500)">
+        No account?
+        <span style="color:var(--primary);font-weight:700;cursor:pointer" onclick="showPage('registerPage')">
+          Create one free →
+        </span>
+      </p>
+    </div>
+  </div>
+
+
+  <!-- ── Register ── -->
+  <div id="registerPage" class="auth-bg hidden">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <div class="logo-icon">
+          <svg width="22" height="22" fill="white" viewBox="0 0 24 24">
+            <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z"/>
+          </svg>
+        </div>
+        <span class="logo-text">LMS Pro</span>
+      </div>
+
+
+      <h2 style="font-size:23px;font-weight:700;margin-bottom:6px;text-align:center;font-family:var(--font-display);letter-spacing:-.02em">Create account</h2>
+      <p style="font-size:13.5px;color:var(--gray-500);text-align:center;margin-bottom:28px">Join the LMS Pro community today</p>
+
+
+      <div id="regNotif"></div>
+
+
+      <div class="form-group">
+        <label class="form-label">Full name</label>
+        <input id="regName" class="input-field" type="text" placeholder="Jane Smith">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email address</label>
+        <input id="regEmail" class="input-field" type="email" placeholder="you@school.edu">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password (min 6 chars)</label>
+        <input id="regPass" class="input-field" type="password" placeholder="••••••••">
+      </div>
+      <div class="form-group">
+        <label class="form-label">I am a…</label>
+        <select id="regRole" class="form-select">
+          <option value="student">🎓 Student</option>
+          <option value="teacher">📚 Teacher</option>
+          <option value="admin">⚙️ Admin</option>
+        </select>
+      </div>
+
+
+      <button class="btn-primary" style="width:100%;padding:13px;font-size:14px;margin-top:6px;border-radius:var(--r-md)" onclick="registerUser()">
+        Create Account →
+      </button>
+
+
+      <p style="text-align:center;margin-top:20px;font-size:13.5px;color:var(--gray-500)">
+        Already have one?
+        <span style="color:var(--primary);font-weight:700;cursor:pointer" onclick="showPage('loginPage')">
+          Sign in →
+        </span>
+      </p>
+    </div>
+  </div>
+</div><!-- /authSection -->
+
+
+
+
+<!-- ============================================================
+     MAIN APP
+     ============================================================ -->
+<div id="mainApp" class="hidden">
+
+
+  <!-- ── Top Navigation Bar ── -->
+  <nav class="top-nav">
+    <button class="hamburger" onclick="toggleSidebar()" title="Toggle sidebar">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path d="M3 12h18M3 6h18M3 18h18"/>
+      </svg>
+    </button>
+
+
+    <a class="nav-logo">
+      <div class="logo-box">
+        <svg width="16" height="16" fill="white" viewBox="0 0 24 24">
+          <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z"/>
+        </svg>
+      </div>
+      <span class="nav-title">LMS Pro</span>
+    </a>
+
+
+    <div class="nav-search">
+      <div class="nav-search-inner">
+        <svg width="15" height="15" fill="none" stroke="var(--gray-400)" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+        </svg>
+        <input type="text" placeholder="Search classes, assignments…">
+      </div>
+    </div>
+
+
+    <div class="nav-right">
+      <!-- Role pill -->
+      <span class="nav-role-pill hidden" id="navRolePill">Student</span>
+
+
+      <!-- 🔔 Notification bell -->
+      <button class="notif-bell-btn" onclick="toggleNotifPanel()" id="notifBellBtn" title="Notifications">
+        <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+        </svg>
+        <span class="notif-badge hidden" id="notifBadge">0</span>
+      </button>
+
+
+      <!-- Avatar -->
+      <div class="nav-avatar" id="navAvatar">A</div>
+
+
+      <!-- User dropdown -->
+      <div class="dropdown">
+        <button class="btn-secondary" style="padding:5px 12px;font-size:12px;border-radius:var(--r-sm)" onclick="toggleUserMenu()">
+          <span id="navEmail">user</span> ▾
+        </button>
+        <div id="userMenu" class="dropdown-menu hidden">
+          <div class="dropdown-item" style="font-size:11px;color:var(--gray-400);cursor:default;text-transform:uppercase;letter-spacing:.08em;padding-bottom:6px;border-bottom:1px solid var(--gray-100)">
+            <span id="menuRoleLabel">STUDENT</span>
+          </div>
+          <div class="dropdown-item" onclick="logout()">
+            <svg width="15" height="15" fill="none" stroke="var(--coral)" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+              <polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+            </svg>
+            <span style="color:var(--coral);font-weight:600">Sign out</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+
+  <!-- ── Notification Dropdown Panel ── -->
+  <div class="notif-panel hidden" id="notifPanel">
+    <div class="notif-panel-header">
+      <span class="notif-panel-title">Notifications</span>
+      <button onclick="markAllRead()"
+              style="font-size:12px;color:var(--primary);font-weight:700;background:none;border:none;cursor:pointer;font-family:var(--font-body)">
+        Mark all read
+      </button>
+    </div>
+
+
+    <div class="notif-panel-tabs">
+      <button class="notif-tab-btn active" onclick="switchNotifTab('all')"           id="ntab-all">All</button>
+      <button class="notif-tab-btn"        onclick="switchNotifTab('deadlines')"     id="ntab-deadlines">📅 Due</button>
+      <button class="notif-tab-btn"        onclick="switchNotifTab('announcements')" id="ntab-announcements">📢 Posts</button>
+      <button class="notif-tab-btn"        onclick="switchNotifTab('grades')"        id="ntab-grades">📊 Grades</button>
+    </div>
+
+
+    <div class="notif-panel-body" id="notifPanelBody">
+      <div class="notif-empty">
+        <svg width="44" height="44" fill="none" stroke="var(--gray-300)" stroke-width="1.5" viewBox="0 0 24 24">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+        </svg>
+        <p>Loading…</p>
+      </div>
+    </div>
+
+
+    <div class="notif-panel-footer">
+      <button onclick="navigate('todo');closeNotifPanel()">View all to-do items →</button>
+    </div>
+  </div>
+
+
+  <!-- ── App Body ── -->
+  <div class="app-body">
+
+
+    <!-- Regular sidebar (teacher & student) -->
+    <aside class="sidebar" id="sidebar">
+
+
+      <!-- User card at top -->
+      <div class="sidebar-user-card">
+        <div class="nav-avatar" id="sidebarAvatar" style="width:32px;height:32px;font-size:12px">A</div>
+        <div>
+          <div class="sidebar-user-name" id="sidebarUserName">User</div>
+          <div class="sidebar-user-role" id="sidebarUserRole">Student</div>
+        </div>
+      </div>
+
+
+      <div class="sidebar-item active" onclick="navigate('home')" id="sideHome">
+        <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+        <span>Home</span>
+      </div>
+
+
+      <div class="sidebar-item" onclick="navigate('todo')" id="sideTodo">
+        <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <rect x="9" y="9" width="13" height="13" rx="2"/>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+        </svg>
+        <span>To-do</span>
+      </div>
+
+
+      <div class="sidebar-divider"></div>
+      <div class="sidebar-label">My Classes</div>
+      <div id="sideClasses"></div>
+    </aside>
+
+
+    <!-- Admin sidebar -->
+    <aside id="adminSidebar" class="admin-sidebar hidden">
+      <!-- Brand section -->
+      <div style="padding:0 22px 20px;border-bottom:1px solid rgba(255,255,255,.07);margin-bottom:10px">
+        <div style="font-size:10px;font-weight:800;color:rgba(255,255,255,.28);text-transform:uppercase;letter-spacing:.14em;margin-bottom:3px">Admin Console</div>
+        <div style="font-size:13px;color:rgba(255,255,255,.55);font-weight:500">System Oversight</div>
+      </div>
+
+
+      <!-- Admin user info -->
+      <div style="margin:0 14px 18px;padding:13px 14px;background:rgba(255,255,255,.06);border-radius:var(--r-md);border:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:11px">
+        <div class="nav-avatar" id="adminSidebarAvatar" style="width:30px;height:30px;font-size:12px">A</div>
+        <div>
+          <div style="font-size:12.5px;font-weight:700;color:rgba(255,255,255,.85)" id="adminSidebarName">Admin</div>
+          <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:rgba(155,110,200,.8);margin-top:1px">Admin</div>
+        </div>
+      </div>
+
+
+      <div class="admin-item active" onclick="switchAdminTab('dashboard')" id="adminTabDashboard">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+          <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+        </svg>
+        Dashboard
+      </div>
+      <div class="admin-item" onclick="switchAdminTab('users')" id="adminTabUsers">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+        User Management
+      </div>
+      <div class="admin-item" onclick="switchAdminTab('classes')" id="adminTabClasses">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z"/>
+        </svg>
+        Course Catalog
+      </div>
+
+
+      <!-- Admin sidebar footer -->
+      <div style="position:absolute;bottom:0;left:0;right:0;padding:18px 22px;border-top:1px solid rgba(255,255,255,.06)">
+        <div style="font-size:10px;color:rgba(255,255,255,.2);letter-spacing:.06em">LMS PRO v2.0</div>
+      </div>
+    </aside>
+
+
+    <!-- ── Main Content Area ── -->
+    <main class="main-content" id="mainContent">
+
+
+      <div id="globalNotif"></div>
+
+
+      <!-- ─────────── HOME VIEW ─────────── -->
+      <div id="homeView">
+        <div class="section-header">
+          <div>
+            <h1 class="section-title">My Classes</h1>
+            <p class="section-subtitle" id="homeSubtitle">Your enrolled courses</p>
+          </div>
+          <div style="display:flex;gap:10px">
+            <button id="createClassBtn" class="btn-primary hidden" onclick="openCreateClassModal()">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" style="display:inline;vertical-align:-.1em;margin-right:6px">
+                <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+              Create class
+            </button>
+            <button id="joinClassBtn" class="btn-secondary hidden" onclick="openJoinClassModal()">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" style="display:inline;vertical-align:-.1em;margin-right:6px">
+                <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/>
+              </svg>
+              Join class
+            </button>
+          </div>
+        </div>
+
+
+        <!-- Quick stats bar (for teachers) -->
+        <div id="homeQuickStats" class="hidden" style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:28px"></div>
+
+
+        <div id="classGrid" class="stagger-children" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px"></div>
+        <div id="homeEmpty" class="empty-state hidden">
+          <svg width="72" height="72" fill="none" stroke="var(--gray-300)" stroke-width="1.3" viewBox="0 0 24 24">
+            <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z"/>
+          </svg>
+          <h3>No classes yet</h3>
+          <p>Create a class or join with a code to get started</p>
+        </div>
+      </div>
+
+
+      <!-- ─────────── TO-DO VIEW ─────────── -->
+      <div id="todoView" class="hidden">
+        <div class="section-header">
+          <div>
+            <h1 class="section-title">To-do</h1>
+            <p class="section-subtitle" id="todoSubtitle">Your upcoming work</p>
+          </div>
+          <div class="todo-filter-bar" id="todoFilterBar">
+            <button class="todo-filter-btn active" onclick="filterTodo('all',this)">All</button>
+            <button class="todo-filter-btn" onclick="filterTodo('assignment',this)">📄 Assignments</button>
+            <button class="todo-filter-btn" onclick="filterTodo('quiz',this)">❓ Quizzes</button>
+            <button class="todo-filter-btn" onclick="filterTodo('exam',this)">📋 Exams</button>
+          </div>
+        </div>
+        <div class="todo-stats-bar" id="todoStatsBar"></div>
+        <div id="todoList"></div>
+      </div>
+
+
+      <!-- ─────────── CLASS VIEW ─────────── -->
+      <div id="classView" class="hidden">
+        <div id="classHeaderArea"></div>
+
+
+        <div class="tabs" id="classTabs">
+          <button class="tab-btn active" onclick="switchClassTab('stream')"    data-tab="stream">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+            Stream
+          </button>
+          <button class="tab-btn" onclick="switchClassTab('classwork')" data-tab="classwork">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            Classwork
+          </button>
+          <button class="tab-btn" onclick="switchClassTab('people')" data-tab="people">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            People
+          </button>
+          <button class="tab-btn hidden" onclick="switchClassTab('grades')" data-tab="grades" id="gradesTabBtn">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            Grades
+          </button>
+        </div>
+
+
+        <!-- STREAM -->
+        <div id="tab-stream">
+          <div id="announceInputBar" class="announce-input-bar hidden" onclick="openAnnounceModal()">
+            <div class="nav-avatar" id="streamAvatar" style="width:34px;height:34px;font-size:13px">A</div>
+            <span>Announce something to your class…</span>
+          </div>
+          <div id="streamList"></div>
+        </div>
+
+
+        <!-- CLASSWORK -->
+        <div id="tab-classwork" class="hidden">
+          <div style="margin-bottom:18px;display:flex;gap:12px;align-items:center">
+            <div id="createWorkBtns" class="hidden">
+              <div class="dropdown">
+                <button class="btn-primary" onclick="toggleCreateMenu()">
+                  <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" style="display:inline;vertical-align:-.1em;margin-right:5px">
+                    <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                  </svg>
+                  Create
+                </button>
+                <div id="createMenu" class="dropdown-menu hidden" style="left:0;right:auto">
+                  <div class="dropdown-item" onclick="openCreateWork('assignment')">
+                    <span style="font-size:16px">📄</span>
+                    <div>
+                      <div style="font-weight:600">Assignment</div>
+                      <div style="font-size:11px;color:var(--gray-400)">Open-ended work</div>
+                    </div>
+                  </div>
+                  <div class="dropdown-item" onclick="openCreateWork('quiz')">
+                    <span style="font-size:16px">❓</span>
+                    <div>
+                      <div style="font-weight:600">Quiz</div>
+                      <div style="font-size:11px;color:var(--gray-400)">Auto-graded questions</div>
+                    </div>
+                  </div>
+                  <div class="dropdown-item" onclick="openCreateWork('exam')">
+                    <span style="font-size:16px">📋</span>
+                    <div>
+                      <div style="font-weight:600">Exam</div>
+                      <div style="font-size:11px;color:var(--gray-400)">Formal assessment</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div id="classworkList" class="stagger-children"></div>
+          <div id="emptyClasswork" class="empty-state hidden">
+            <svg width="60" height="60" fill="none" stroke="var(--gray-300)" stroke-width="1.3" viewBox="0 0 24 24">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+            </svg>
+            <h3>No classwork yet</h3>
+            <p>Create an assignment, quiz, or exam for your students</p>
+          </div>
+        </div>
+
+
+        <!-- PEOPLE -->
+        <div id="tab-people" class="hidden">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:28px">
+            <div style="background:var(--surface);border:1px solid var(--gray-200);border-radius:var(--r-md);padding:22px;box-shadow:var(--shadow-xs)">
+              <h3 style="font-size:15px;font-weight:700;margin-bottom:16px;font-family:var(--font-display);display:flex;align-items:center;gap:8px">
+                <span style="background:var(--primary-light);color:var(--primary);width:28px;height:28px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:13px">📚</span>
+                Teacher
+              </h3>
+              <div id="teacherListEl"></div>
+            </div>
+            <div style="background:var(--surface);border:1px solid var(--gray-200);border-radius:var(--r-md);padding:22px;box-shadow:var(--shadow-xs)">
+              <h3 style="font-size:15px;font-weight:700;margin-bottom:16px;font-family:var(--font-display);display:flex;align-items:center;gap:8px">
+                <span style="background:var(--sage-light);color:var(--sage);width:28px;height:28px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:13px">🎓</span>
+                Students <span id="studentCount" style="color:var(--gray-400);font-weight:400;font-size:13px"></span>
+              </h3>
+              <div id="studentListEl"></div>
+            </div>
+          </div>
+        </div>
+
+
+        <!-- GRADES -->
+        <div id="tab-grades" class="hidden">
+          <div style="background:var(--surface);border:1px solid var(--gray-200);border-radius:var(--r-md);overflow:hidden;box-shadow:var(--shadow-sm)">
+            <div id="gradesContent"></div>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- ─────────── ASSIGNMENT DETAIL VIEW ─────────── -->
+      <div id="assignDetailView" class="hidden">
+        <div id="assignDetailContent"></div>
+      </div>
+
+
+      <!-- ─────────── ADMIN VIEW ─────────── -->
+      <div id="adminView" class="hidden">
+
+
+        <!-- Dashboard sub-panel -->
+        <div id="adminDashboard">
+          <div style="margin-bottom:26px">
+            <nav style="font-size:12px;color:var(--gray-400);margin-bottom:6px;display:flex;align-items:center;gap:6px">
+              <span>Admin Console</span>
+              <span style="color:var(--gray-300)">›</span>
+              <span style="color:var(--gray-700)">Dashboard</span>
+            </nav>
+            <h1 class="section-title">System Health</h1>
+            <p class="section-subtitle">Real-time metrics and administrative oversight</p>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:14px;margin-bottom:24px" id="adminStatsRow"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px">
+            <div style="background:var(--surface);border:1px solid var(--gray-200);border-radius:var(--r-md);padding:22px;box-shadow:var(--shadow-xs)">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+                <h3 style="font-size:15px;font-weight:700;font-family:var(--font-display)">Recent Users</h3>
+                <span style="font-size:11px;color:var(--gray-400)">Latest registrations</span>
+              </div>
+              <div id="adminRecentUsers"></div>
+            </div>
+            <div style="background:var(--surface);border:1px solid var(--gray-200);border-radius:var(--r-md);padding:22px;box-shadow:var(--shadow-xs)">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+                <h3 style="font-size:15px;font-weight:700;font-family:var(--font-display)">Recent Classes</h3>
+                <span style="font-size:11px;color:var(--gray-400)">Code</span>
+              </div>
+              <div id="adminRecentClasses"></div>
+            </div>
+          </div>
+        </div>
+
+
+        <!-- Users sub-panel -->
+        <div id="adminUsers" class="hidden">
+          <div style="margin-bottom:26px">
+            <nav style="font-size:12px;color:var(--gray-400);margin-bottom:6px;display:flex;align-items:center;gap:6px">
+              <span>Admin Console</span><span style="color:var(--gray-300)">›</span><span style="color:var(--gray-700)">User Management</span>
+            </nav>
+            <h1 class="section-title">User Management</h1>
+            <p class="section-subtitle">Manage roles and access across the platform</p>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px" id="adminUserStats"></div>
+          <div style="background:var(--surface);border:1px solid var(--gray-200);border-radius:var(--r-md);overflow:hidden;box-shadow:var(--shadow-sm)">
+            <div style="padding:16px 20px;border-bottom:1px solid var(--gray-100);background:var(--surface-2);display:flex;gap:12px;align-items:center">
+              <input class="input-field" style="max-width:320px"
+                     placeholder="🔍  Search by name, email…"
+                     id="adminUserSearch" oninput="filterAdminUsers()">
+            </div>
+            <div style="overflow-x:auto">
+              <table class="admin-table" id="adminUsersTable">
+                <thead><tr><th>User</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody id="adminUsersBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+
+        <!-- Classes sub-panel -->
+        <div id="adminClasses" class="hidden">
+          <div style="margin-bottom:26px">
+            <nav style="font-size:12px;color:var(--gray-400);margin-bottom:6px;display:flex;align-items:center;gap:6px">
+              <span>Admin Console</span><span style="color:var(--gray-300)">›</span><span style="color:var(--gray-700)">Course Catalog</span>
+            </nav>
+            <h1 class="section-title">Course Catalog</h1>
+            <p class="section-subtitle">All classes across the platform</p>
+          </div>
+          <div style="background:var(--surface);border:1px solid var(--gray-200);border-radius:var(--r-md);overflow:hidden;box-shadow:var(--shadow-sm)">
+            <div style="overflow-x:auto">
+              <table class="admin-table">
+                <thead><tr><th>Class Name</th><th>Teacher</th><th>Code</th><th>Students</th><th>Actions</th></tr></thead>
+                <tbody id="adminClassesBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div><!-- /adminView -->
+
+
+    </main>
+  </div><!-- /app-body -->
+</div><!-- /mainApp -->
+
+
+
+
+<!-- ============================================================
+     MODALS
+     ============================================================ -->
+
+
+<!-- Create Class -->
+<div id="modalCreateClass" class="modal-overlay hidden">
+  <div class="modal-box" style="max-width:500px">
+    <div class="modal-header">
+      <span class="modal-title">✏️ Create class</span>
+      <button class="modal-close" onclick="closeModal('modalCreateClass')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Class name *</label><input id="ccName"    class="input-field" placeholder="e.g. Math 101"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div class="form-group"><label class="form-label">Section</label><input id="ccSection" class="input-field" placeholder="e.g. Section A"></div>
+        <div class="form-group"><label class="form-label">Subject</label><input id="ccSubject" class="input-field" placeholder="e.g. Mathematics"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Room</label><input id="ccRoom" class="input-field" placeholder="e.g. Room 301"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('modalCreateClass')">Cancel</button>
+      <button class="btn-primary" onclick="createClass()">Create Class</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- Join Class -->
+<div id="modalJoinClass" class="modal-overlay hidden">
+  <div class="modal-box" style="max-width:420px">
+    <div class="modal-header">
+      <span class="modal-title">🔑 Join class</span>
+      <button class="modal-close" onclick="closeModal('modalJoinClass')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="background:var(--primary-light);border:1px solid var(--primary-mid);border-radius:var(--r-md);padding:14px 16px;margin-bottom:20px;font-size:13.5px;color:var(--primary)">
+        Ask your teacher for the class code, then enter it below.
+      </div>
+      <div class="form-group">
+        <label class="form-label">Class code</label>
+        <input id="joinCode" class="input-field"
+               placeholder="e.g. ABC123"
+               style="text-transform:uppercase;font-family:var(--font-mono);font-size:22px;letter-spacing:.16em;text-align:center;padding:14px">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('modalJoinClass')">Cancel</button>
+      <button class="btn-primary" onclick="joinClass()">Join Class</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- Post Announcement -->
+<div id="modalAnnounce" class="modal-overlay hidden">
+  <div class="modal-box" style="max-width:580px">
+    <div class="modal-header">
+      <span class="modal-title">📢 Announce to class</span>
+      <button class="modal-close" onclick="closeModal('modalAnnounce')">✕</button>
+    </div>
+    <div class="modal-body">
+      <textarea id="announceText" class="form-textarea" rows="6" placeholder="Share something with your class… (news, reminders, resources)"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('modalAnnounce')">Cancel</button>
+      <button class="btn-primary" onclick="postAnnouncement()">Post Announcement</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- Create Classwork -->
+<div id="modalCreateWork" class="modal-overlay hidden">
+  <div class="modal-box" style="max-width:700px">
+    <div class="modal-header">
+      <span class="modal-title" id="createWorkTitle">Create Assignment</span>
+      <button class="modal-close" onclick="closeModal('modalCreateWork')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Title *</label><input id="workTitle" class="input-field" placeholder="Assignment title"></div>
+      <div class="form-group"><label class="form-label">Instructions</label><textarea id="workDesc" class="form-textarea" rows="3" placeholder="Optional instructions or notes for students…"></textarea></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px">
+        <div class="form-group"><label class="form-label">Points</label><input id="workPoints" class="input-field" type="number" value="100"></div>
+        <div class="form-group"><label class="form-label">Due Date</label><input id="workDueDate" class="input-field" type="date"></div>
+        <div class="form-group"><label class="form-label">Due Time</label><input id="workDueTime" class="input-field" type="time" value="23:59"></div>
+      </div>
+      <div id="questionBuilderSection" class="hidden">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;margin-top:6px">
+          <label class="form-label" style="margin:0">Questions</label>
+          <button class="btn-secondary" style="padding:6px 14px;font-size:12px" onclick="addQuestion()">+ Add Question</button>
+        </div>
+        <div id="questionsContainer"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('modalCreateWork')">Cancel</button>
+      <button class="btn-primary" onclick="saveWork()">Create</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- Submit / Turn In -->
+<div id="modalSubmit" class="modal-overlay hidden">
+  <div class="modal-box" style="max-width:660px">
+    <div class="modal-header">
+      <span class="modal-title" id="submitModalTitle">Turn In</span>
+      <button class="modal-close" onclick="closeModal('modalSubmit')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="submitQuizArea" class="hidden"></div>
+      <div id="submitTextArea">
+        <div class="form-group">
+          <label class="form-label">Your answer</label>
+          <textarea id="submitAnswer" class="form-textarea" rows="6" placeholder="Write your response here…"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Attach file (optional)</label>
+          <div class="file-drop-zone" id="fileDropZone"
+               onclick="document.getElementById('fileInput').click()"
+               ondragover="this.classList.add('dragover');event.preventDefault()"
+               ondragleave="this.classList.remove('dragover')"
+               ondrop="handleFileDrop(event)">
+            <svg width="30" height="30" fill="none" stroke="var(--gray-400)" stroke-width="1.5" viewBox="0 0 24 24" style="margin:0 auto 10px">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+            <p style="font-size:13px;color:var(--gray-500);font-weight:500">Click to upload or drag & drop</p>
+            <p style="font-size:11px;color:var(--gray-400);margin-top:4px">PDF, DOC, images, ZIP…</p>
+            <div id="filePreview" style="margin-top:10px"></div>
+          </div>
+          <input type="file" id="fileInput" class="hidden" onchange="handleFileSelect(event)">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('modalSubmit')">Cancel</button>
+      <button class="btn-green" id="submitBtn" onclick="submitWork()">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" style="display:inline;vertical-align:-.1em;margin-right:5px">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        Turn In
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<!-- View Submissions (teacher) -->
+<div id="modalSubmissions" class="modal-overlay hidden">
+  <div class="modal-box" style="max-width:820px">
+    <div class="modal-header">
+      <div>
+        <span class="modal-title" id="submissionsTitle">Submissions</span>
+        <div id="submissionStats" style="font-size:12px;color:var(--gray-500);margin-top:5px;display:flex;gap:8px;flex-wrap:wrap"></div>
+      </div>
+      <button class="modal-close" onclick="closeModal('modalSubmissions')">✕</button>
+    </div>
+    <div class="modal-body" style="padding:18px"><div id="submissionsList"></div></div>
+    <div class="modal-footer"><button class="btn-secondary" onclick="closeModal('modalSubmissions')">Close</button></div>
+  </div>
+</div>
+
+
+<!-- Confirm Delete -->
+<div id="modalConfirmDelete" class="modal-overlay hidden">
+  <div class="modal-box" style="max-width:420px">
+    <div class="modal-header" style="background:var(--coral-light)">
+      <span class="modal-title" id="confirmDeleteTitle" style="color:var(--coral)">Confirm Delete</span>
+      <button class="modal-close" onclick="closeModal('modalConfirmDelete')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;gap:14px;align-items:flex-start">
+        <div style="width:42px;height:42px;border-radius:50%;background:var(--coral-light);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:20px">⚠️</div>
+        <p id="confirmDeleteMsg" style="font-size:14px;color:var(--gray-700);line-height:1.6">Are you sure? This cannot be undone.</p>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('modalConfirmDelete')">Cancel</button>
+      <button class="btn-danger" id="confirmDeleteBtn">Delete Permanently</button>
+    </div>
+  </div>
+</div>
+
+
+<script src="script.js"></script>
+
+
+<!-- Patch: populate sidebar name/role/avatar on startApp -->
+<script>
+  const _origStartApp = typeof startApp !== 'undefined' ? startApp : null;
+
+
+  // Monkey-patch startApp to also populate new sidebar elements
+  document.addEventListener('DOMContentLoaded', () => {
+    const origStart = window.startApp;
+    window.startApp = function() {
+      origStart.call(this);
+      // Populate new sidebar user card
+      const initial = (userName || '?')[0].toUpperCase();
+      const roleLabel = (userRole || 'student');
+      document.getElementById('sidebarAvatar').textContent    = initial;
+      document.getElementById('sidebarUserName').textContent  = userName || 'User';
+      document.getElementById('sidebarUserRole').textContent  = roleLabel.charAt(0).toUpperCase() + roleLabel.slice(1);
+
+
+      // Role pill in nav
+      const pill = document.getElementById('navRolePill');
+      if (pill && userRole !== 'admin') {
+        pill.textContent = userRole.charAt(0).toUpperCase() + userRole.slice(1);
+        pill.classList.remove('hidden');
+        pill.style.background = userRole === 'teacher' ? 'var(--amber-light)' : 'var(--primary-light)';
+        pill.style.color = userRole === 'teacher' ? 'var(--amber)' : 'var(--primary)';
+        pill.style.borderColor = userRole === 'teacher' ? 'var(--amber)' : 'var(--primary-mid)';
+      }
+
+
+      // Admin sidebar name
+      if (userRole === 'admin') {
+        const el = document.getElementById('adminSidebarName');
+        if (el) el.textContent = userName || 'Admin';
+        const av = document.getElementById('adminSidebarAvatar');
+        if (av) av.textContent = initial;
+      }
+
+
+      // Teacher quick stats on home
+      if (userRole === 'teacher') {
+        document.getElementById('homeSubtitle').textContent = 'Classes you teach';
+      } else if (userRole === 'student') {
+        document.getElementById('homeSubtitle').textContent = 'Your enrolled courses';
+      }
+    };
+  });
+</script>
+</body>
+</html>
+
+
+
